@@ -37,31 +37,191 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserService = void 0;
+var appError_1 = require("../errors/appError");
 var UserService = /** @class */ (function () {
-    function UserService() {
-        this.users = [];
-        this.id = 1;
+    function UserService(userRepository) {
+        this.userRepository = userRepository;
     }
-    UserService.prototype.createUser = function (req) {
+    UserService.prototype.getAllUsers = function () {
         return __awaiter(this, void 0, void 0, function () {
-            var _this = this;
+            var error_1;
             return __generator(this, function (_a) {
-                return [2 /*return*/, new Promise(function (resolve) {
-                        var user = {
-                            id: _this.id++,
-                            name: req.name,
-                            email: req.email
-                        };
-                        _this.users.push(user);
-                        resolve(user);
-                    })];
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        return [4 /*yield*/, this.userRepository.findAll()];
+                    case 1: return [2 /*return*/, _a.sent()];
+                    case 2:
+                        error_1 = _a.sent();
+                        throw new Error("Failed to retrieve users: ".concat(error_1 instanceof Error ? error_1.message : 'Unknown error'));
+                    case 3: return [2 /*return*/];
+                }
             });
         });
     };
-    UserService.prototype.getUsers = function () {
+    UserService.prototype.getUserById = function (id) {
         return __awaiter(this, void 0, void 0, function () {
+            var user, error_2;
             return __generator(this, function (_a) {
-                return [2 /*return*/, this.users];
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        if (!id || id <= 0) {
+                            throw new appError_1.ValidationError("Invalid user ID");
+                        }
+                        return [4 /*yield*/, this.userRepository.findById(id)];
+                    case 1:
+                        user = _a.sent();
+                        if (!user) {
+                            throw new appError_1.NotFoundError("User with ID ".concat(id, " not found"));
+                        }
+                        return [2 /*return*/, user];
+                    case 2:
+                        error_2 = _a.sent();
+                        if (error_2 instanceof appError_1.NotFoundError || error_2 instanceof appError_1.ValidationError) {
+                            throw error_2;
+                        }
+                        throw new Error("Failed to retrieve user: ".concat(error_2 instanceof Error ? error_2.message : 'Unknown error'));
+                    case 3: return [2 /*return*/];
+                }
+            });
+        });
+    };
+    UserService.prototype.createUser = function (request) {
+        return __awaiter(this, void 0, void 0, function () {
+            var emailRegex, existingUser, user, error_3;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 3, , 4]);
+                        // Validation
+                        if (!request.name || request.name.trim().length === 0) {
+                            throw new appError_1.ValidationError("User name is required");
+                        }
+                        if (!request.email || request.email.trim().length === 0) {
+                            throw new appError_1.ValidationError("User email is required");
+                        }
+                        emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!emailRegex.test(request.email)) {
+                            throw new appError_1.ValidationError("Invalid email format");
+                        }
+                        return [4 /*yield*/, this.userRepository.findByEmail(request.email)];
+                    case 1:
+                        existingUser = _a.sent();
+                        if (existingUser) {
+                            throw new appError_1.ConflictError("User with email ".concat(request.email, " already exists"));
+                        }
+                        return [4 /*yield*/, this.userRepository.create({
+                                name: request.name.trim(),
+                                email: request.email.trim().toLowerCase(),
+                            })];
+                    case 2:
+                        user = _a.sent();
+                        return [2 /*return*/, user];
+                    case 3:
+                        error_3 = _a.sent();
+                        if (error_3 instanceof appError_1.ValidationError || error_3 instanceof appError_1.ConflictError) {
+                            throw error_3;
+                        }
+                        throw new Error("Failed to create user: ".concat(error_3 instanceof Error ? error_3.message : 'Unknown error'));
+                    case 4: return [2 /*return*/];
+                }
+            });
+        });
+    };
+    UserService.prototype.updateUser = function (id, request) {
+        return __awaiter(this, void 0, void 0, function () {
+            var existingUser, updateData, emailRegex, emailUser, updatedUser, error_4;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 5, , 6]);
+                        if (!id || id <= 0) {
+                            throw new appError_1.ValidationError("Invalid user ID");
+                        }
+                        return [4 /*yield*/, this.userRepository.findById(id)];
+                    case 1:
+                        existingUser = _a.sent();
+                        if (!existingUser) {
+                            throw new appError_1.NotFoundError("User with ID ".concat(id, " not found"));
+                        }
+                        updateData = {};
+                        if (request.name !== undefined) {
+                            if (request.name.trim().length === 0) {
+                                throw new appError_1.ValidationError("User name cannot be empty");
+                            }
+                            updateData.name = request.name.trim();
+                        }
+                        if (!(request.email !== undefined)) return [3 /*break*/, 3];
+                        if (request.email.trim().length === 0) {
+                            throw new appError_1.ValidationError("User email cannot be empty");
+                        }
+                        emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!emailRegex.test(request.email)) {
+                            throw new appError_1.ValidationError("Invalid email format");
+                        }
+                        return [4 /*yield*/, this.userRepository.findByEmail(request.email)];
+                    case 2:
+                        emailUser = _a.sent();
+                        if (emailUser && emailUser.id !== id) {
+                            throw new appError_1.ConflictError("User with email ".concat(request.email, " already exists"));
+                        }
+                        updateData.email = request.email.trim().toLowerCase();
+                        _a.label = 3;
+                    case 3:
+                        // If no fields to update
+                        if (Object.keys(updateData).length === 0) {
+                            throw new appError_1.ValidationError("No fields provided for update");
+                        }
+                        return [4 /*yield*/, this.userRepository.update(id, updateData)];
+                    case 4:
+                        updatedUser = _a.sent();
+                        if (!updatedUser) {
+                            throw new appError_1.NotFoundError("User with ID ".concat(id, " not found"));
+                        }
+                        return [2 /*return*/, updatedUser];
+                    case 5:
+                        error_4 = _a.sent();
+                        if (error_4 instanceof appError_1.NotFoundError || error_4 instanceof appError_1.ValidationError || error_4 instanceof appError_1.ConflictError) {
+                            throw error_4;
+                        }
+                        throw new Error("Failed to update user: ".concat(error_4 instanceof Error ? error_4.message : 'Unknown error'));
+                    case 6: return [2 /*return*/];
+                }
+            });
+        });
+    };
+    UserService.prototype.deleteUser = function (id) {
+        return __awaiter(this, void 0, void 0, function () {
+            var existingUser, deleted, error_5;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 3, , 4]);
+                        if (!id || id <= 0) {
+                            throw new appError_1.ValidationError("Invalid user ID");
+                        }
+                        return [4 /*yield*/, this.userRepository.findById(id)];
+                    case 1:
+                        existingUser = _a.sent();
+                        if (!existingUser) {
+                            throw new appError_1.NotFoundError("User with ID ".concat(id, " not found"));
+                        }
+                        return [4 /*yield*/, this.userRepository.delete(id)];
+                    case 2:
+                        deleted = _a.sent();
+                        if (!deleted) {
+                            throw new appError_1.NotFoundError("User with ID ".concat(id, " not found"));
+                        }
+                        return [2 /*return*/, true];
+                    case 3:
+                        error_5 = _a.sent();
+                        if (error_5 instanceof appError_1.NotFoundError || error_5 instanceof appError_1.ValidationError) {
+                            throw error_5;
+                        }
+                        throw new Error("Failed to delete user: ".concat(error_5 instanceof Error ? error_5.message : 'Unknown error'));
+                    case 4: return [2 /*return*/];
+                }
             });
         });
     };

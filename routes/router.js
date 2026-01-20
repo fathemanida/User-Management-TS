@@ -1,0 +1,20 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+var express_1 = require("express");
+var controller_1 = require("../controllers/controller");
+var services_1 = require("../services/services");
+var userRepository_1 = require("../repositories/userRepository");
+var router = (0, express_1.Router)();
+var userRepository = new userRepository_1.UserRepository();
+var userService = new services_1.UserService(userRepository);
+var userController = new controller_1.UserController(userService);
+router.get("/", userController.getUsersPage);
+router.post("/create", userController.createUserPage);
+
+router.get("/api/users", userController.getAllUsers);
+router.get("/api/users/:id", userController.getUserById);
+router.post("/api/users", userController.createUser);
+router.put("/api/users/:id", userController.updateUser);
+router.patch("/api/users/:id", userController.updateUser);
+router.delete("/api/users/:id", userController.deleteUser);
+exports.default = router;

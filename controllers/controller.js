@@ -37,51 +37,227 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserController = void 0;
+var appError_1 = require("../errors/appError");
 var UserController = /** @class */ (function () {
-    function UserController(userSerive) {
-        this.userSerive = userSerive;
-    }
-    UserController.prototype.createUser = function (req) {
-        return __awaiter(this, void 0, void 0, function () {
-            var user, error_1;
+    function UserController(userService) {
+        var _this = this;
+        this.userService = userService;
+        this.getUsersPage = function (_req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var users, error_1;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
                         _a.trys.push([0, 2, , 3]);
-                        return [4 /*yield*/, this.userSerive.createUser(req)];
+                        return [4 /*yield*/, this.userService.getAllUsers()];
                     case 1:
-                        user = _a.sent();
-                        return [2 /*return*/, {
-                                success: true,
-                                data: user
-                            }];
+                        users = _a.sent();
+                        res.render("users", { users: users });
+                        return [3 /*break*/, 3];
                     case 2:
                         error_1 = _a.sent();
-                        return [2 /*return*/, {
-                                success: false,
-                                messeege: "User creation failed.Please try again."
-                            }];
+                        console.error("Error fetching users:", error_1);
+                        res.status(500).render("error", {
+                            message: "Failed to load users",
+                            error: error_1 instanceof Error ? error_1.message : "Unknown error",
+                        });
+                        return [3 /*break*/, 3];
                     case 3: return [2 /*return*/];
                 }
             });
-        });
-    };
-    UserController.prototype.getUser = function () {
-        return __awaiter(this, void 0, void 0, function () {
-            var users;
+        }); };
+        this.getAllUsers = function (_req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var users, response, error_2, statusCode, response;
             return __generator(this, function (_a) {
                 switch (_a.label) {
-                    case 0: return [4 /*yield*/, this.userSerive.getUsers()];
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        return [4 /*yield*/, this.userService.getAllUsers()];
                     case 1:
                         users = _a.sent();
-                        return [2 /*return*/, {
-                                success: true,
-                                data: users
-                            }];
+                        response = {
+                            success: true,
+                            data: users,
+                            message: "Users retrieved successfully",
+                        };
+                        res.status(200).json(response);
+                        return [3 /*break*/, 3];
+                    case 2:
+                        error_2 = _a.sent();
+                        statusCode = error_2 instanceof appError_1.AppError ? error_2.statusCode : 500;
+                        response = {
+                            success: false,
+                            message: error_2 instanceof Error ? error_2.message : "Failed to retrieve users",
+                        };
+                        res.status(statusCode).json(response);
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
                 }
             });
-        });
-    };
+        }); };
+        this.getUserById = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var idParam, id, user, response, error_3, statusCode, response;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        idParam = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+                        id = parseInt(idParam || "0", 10);
+                        return [4 /*yield*/, this.userService.getUserById(id)];
+                    case 1:
+                        user = _a.sent();
+                        response = {
+                            success: true,
+                            data: user,
+                            message: "User retrieved successfully",
+                        };
+                        res.status(200).json(response);
+                        return [3 /*break*/, 3];
+                    case 2:
+                        error_3 = _a.sent();
+                        statusCode = error_3 instanceof appError_1.AppError ? error_3.statusCode : 500;
+                        response = {
+                            success: false,
+                            message: error_3 instanceof Error ? error_3.message : "Failed to retrieve user",
+                        };
+                        res.status(statusCode).json(response);
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.createUser = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var name_1, email, createRequest, user, response, error_4, statusCode, response;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        name_1 = Array.isArray(req.body.name) ? req.body.name[0] : req.body.name;
+                        email = Array.isArray(req.body.email) ? req.body.email[0] : req.body.email;
+                        createRequest = {
+                            name: name_1 || "",
+                            email: email || "",
+                        };
+                        return [4 /*yield*/, this.userService.createUser(createRequest)];
+                    case 1:
+                        user = _a.sent();
+                        response = {
+                            success: true,
+                            data: user,
+                            message: "User created successfully",
+                        };
+                        res.status(201).json(response);
+                        return [3 /*break*/, 3];
+                    case 2:
+                        error_4 = _a.sent();
+                        statusCode = error_4 instanceof appError_1.AppError ? error_4.statusCode : 500;
+                        response = {
+                            success: false,
+                            message: error_4 instanceof Error ? error_4.message : "Failed to create user",
+                        };
+                        res.status(statusCode).json(response);
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.createUserPage = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var name_2, email, createRequest, error_5;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        name_2 = Array.isArray(req.body.name) ? req.body.name[0] : req.body.name;
+                        email = Array.isArray(req.body.email) ? req.body.email[0] : req.body.email;
+                        createRequest = {
+                            name: name_2 || "",
+                            email: email || "",
+                        };
+                        return [4 /*yield*/, this.userService.createUser(createRequest)];
+                    case 1:
+                        _a.sent();
+                        res.redirect("/");
+                        return [3 /*break*/, 3];
+                    case 2:
+                        error_5 = _a.sent();
+                        console.error("Error creating user:", error_5);
+                        res.status(error_5 instanceof appError_1.AppError ? error_5.statusCode : 500).render("error", {
+                            message: "Failed to create user",
+                            error: error_5 instanceof Error ? error_5.message : "Unknown error",
+                        });
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.updateUser = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var idParam, id, name_3, email, updateRequest, user, response, error_6, statusCode, response;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        idParam = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+                        id = parseInt(idParam || "0", 10);
+                        name_3 = req.body.name !== undefined ? (Array.isArray(req.body.name) ? req.body.name[0] : req.body.name) : undefined;
+                        email = req.body.email !== undefined ? (Array.isArray(req.body.email) ? req.body.email[0] : req.body.email) : undefined;
+                        updateRequest = {
+                            name: name_3,
+                            email: email,
+                        };
+                        return [4 /*yield*/, this.userService.updateUser(id, updateRequest)];
+                    case 1:
+                        user = _a.sent();
+                        response = {
+                            success: true,
+                            data: user,
+                            message: "User updated successfully",
+                        };
+                        res.status(200).json(response);
+                        return [3 /*break*/, 3];
+                    case 2:
+                        error_6 = _a.sent();
+                        statusCode = error_6 instanceof appError_1.AppError ? error_6.statusCode : 500;
+                        response = {
+                            success: false,
+                            message: error_6 instanceof Error ? error_6.message : "Failed to update user",
+                        };
+                        res.status(statusCode).json(response);
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+        this.deleteUser = function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+            var idParam, id, response, error_7, statusCode, response;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        _a.trys.push([0, 2, , 3]);
+                        idParam = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+                        id = parseInt(idParam || "0", 10);
+                        return [4 /*yield*/, this.userService.deleteUser(id)];
+                    case 1:
+                        _a.sent();
+                        response = {
+                            success: true,
+                            data: { id: id },
+                            message: "User deleted successfully",
+                        };
+                        res.status(200).json(response);
+                        return [3 /*break*/, 3];
+                    case 2:
+                        error_7 = _a.sent();
+                        statusCode = error_7 instanceof appError_1.AppError ? error_7.statusCode : 500;
+                        response = {
+                            success: false,
+                            message: error_7 instanceof Error ? error_7.message : "Failed to delete user",
+                        };
+                        res.status(statusCode).json(response);
+                        return [3 /*break*/, 3];
+                    case 3: return [2 /*return*/];
+                }
+            });
+        }); };
+    }
     return UserController;
 }());
 exports.UserController = UserController;
