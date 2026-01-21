@@ -94,7 +94,6 @@ var UserService = /** @class */ (function () {
                 switch (_a.label) {
                     case 0:
                         _a.trys.push([0, 3, , 4]);
-                        // Validation
                         if (!request.name || request.name.trim().length === 0) {
                             throw new appError_1.ValidationError("User name is required");
                         }
@@ -169,7 +168,6 @@ var UserService = /** @class */ (function () {
                         updateData.email = request.email.trim().toLowerCase();
                         _a.label = 3;
                     case 3:
-                        // If no fields to update
                         if (Object.keys(updateData).length === 0) {
                             throw new appError_1.ValidationError("No fields provided for update");
                         }

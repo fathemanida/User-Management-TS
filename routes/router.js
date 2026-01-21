@@ -11,10 +11,10 @@ var userController = new controller_1.UserController(userService);
 router.get("/", userController.getUsersPage);
 router.post("/create", userController.createUserPage);
 
-router.get("/api/users", userController.getAllUsers);
-router.get("/api/users/:id", userController.getUserById);
-router.post("/api/users", userController.createUser);
-router.put("/api/users/:id", userController.updateUser);
-router.patch("/api/users/:id", userController.updateUser);
-router.delete("/api/users/:id", userController.deleteUser);
+router.get("/users", userController.getAllUsers);
+router.get("/users/:id", userController.getUserById);
+router.post("/users", userController.createUser);
+router.put("/users/:id", userController.updateUser);
+router.patch("/users/:id", userController.updateUser);
+router.delete("/users/:id", userController.deleteUser);
 exports.default = router;

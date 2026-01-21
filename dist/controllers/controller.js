@@ -87,6 +87,7 @@ class UserController {
             try {
                 const name = Array.isArray(req.body.name) ? req.body.name[0] : req.body.name;
                 const email = Array.isArray(req.body.email) ? req.body.email[0] : req.body.email;
+                console.log(name, email, 'create user');
                 const createRequest = {
                     name: name || "",
                     email: email || "",

@@ -5,32 +5,24 @@ import { UserRepository } from "../repositories/userRepository";
 
 const router = Router();
 
-// Dependency Injection Setup
 const userRepository = new UserRepository();
 const userService = new UserService(userRepository);
 const userController = new UserController(userService);
 
-// Page Routes (for EJS views)
 router.get("/", userController.getUsersPage);
 router.post("/create", userController.createUserPage);
 
-// API Routes (RESTful CRUD operations)
-// GET /api/users - Get all users
-router.get("/api/users", userController.getAllUsers);
 
-// GET /api/users/:id - Get user by ID
-router.get("/api/users/:id", userController.getUserById);
+router.get("/users", userController.getAllUsers);
 
-// POST /api/users - Create a new user
-router.post("/api/users", userController.createUser);
+router.get("/users/:id", userController.getUserById);
 
-// PUT /api/users/:id - Update a user
-router.put("/api/users/:id", userController.updateUser);
+router.post("/users", userController.createUser);
 
-// PATCH /api/users/:id - Partially update a user
-router.patch("/api/users/:id", userController.updateUser);
+router.put("/users/:id", userController.updateUser);
 
-// DELETE /api/users/:id - Delete a user
-router.delete("/api/users/:id", userController.deleteUser);
+router.patch("/users/:id", userController.updateUser);
+
+router.delete("/users/:id", userController.deleteUser);
 
 export default router;

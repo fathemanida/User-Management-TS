@@ -76,6 +76,8 @@ export class UserController {
         email: email || "",
       };
 
+      console.log(name,email,'CREATE USER 2');
+
       const user = await this.userService.createUser(createRequest);
       const response: CreateUserResponse = {
         success: true,
@@ -95,9 +97,10 @@ export class UserController {
 
   createUserPage = async (req: Request, res: Response): Promise<void> => {
     try {
+
       const name = Array.isArray(req.body.name) ? req.body.name[0] : req.body.name;
       const email = Array.isArray(req.body.email) ? req.body.email[0] : req.body.email;
-      
+      console.log(name,email,'create user')
       const createRequest: CreateUserRequest = {
         name: name || "",
         email: email || "",

@@ -34,19 +34,16 @@ class UserService {
     }
     async createUser(request) {
         try {
-            // Validation
             if (!request.name || request.name.trim().length === 0) {
                 throw new appError_1.ValidationError("User name is required");
             }
             if (!request.email || request.email.trim().length === 0) {
                 throw new appError_1.ValidationError("User email is required");
             }
-            // Email format validation (basic)
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(request.email)) {
                 throw new appError_1.ValidationError("Invalid email format");
             }
-            // Check if email already exists
             const existingUser = await this.userRepository.findByEmail(request.email);
             if (existingUser) {
                 throw new appError_1.ConflictError(`User with email ${request.email} already exists`);
@@ -69,12 +66,10 @@ class UserService {
             if (!id || id <= 0) {
                 throw new appError_1.ValidationError("Invalid user ID");
             }
-            // Check if user exists
             const existingUser = await this.userRepository.findById(id);
             if (!existingUser) {
                 throw new appError_1.NotFoundError(`User with ID ${id} not found`);
             }
-            // Validate update data
             const updateData = {};
             if (request.name !== undefined) {
                 if (request.name.trim().length === 0) {
@@ -86,19 +81,16 @@ class UserService {
                 if (request.email.trim().length === 0) {
                     throw new appError_1.ValidationError("User email cannot be empty");
                 }
-                // Email format validation
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 if (!emailRegex.test(request.email)) {
                     throw new appError_1.ValidationError("Invalid email format");
                 }
-                // Check if email is already taken by another user
                 const emailUser = await this.userRepository.findByEmail(request.email);
                 if (emailUser && emailUser.id !== id) {
                     throw new appError_1.ConflictError(`User with email ${request.email} already exists`);
                 }
                 updateData.email = request.email.trim().toLowerCase();
             }
-            // If no fields to update
             if (Object.keys(updateData).length === 0) {
                 throw new appError_1.ValidationError("No fields provided for update");
             }
@@ -120,7 +112,6 @@ class UserService {
             if (!id || id <= 0) {
                 throw new appError_1.ValidationError("Invalid user ID");
             }
-            // Check if user exists
             const existingUser = await this.userRepository.findById(id);
             if (!existingUser) {
                 throw new appError_1.NotFoundError(`User with ID ${id} not found`);
